@@ -1,0 +1,24 @@
+# Lokale PostgreSQL-Konfiguration. Für Produktion die Zugangsdaten ersetzen.
+
+services:
+
+  db:
+    image: postgres:18
+    restart: always
+    environment:
+      POSTGRES_USER: todo_user
+      POSTGRES_PASSWORD: todo_password
+      POSTGRES_DB: todo_app
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - "127.0.0.1:8081:8080"
+
+volumes:
+  postgres_data:
