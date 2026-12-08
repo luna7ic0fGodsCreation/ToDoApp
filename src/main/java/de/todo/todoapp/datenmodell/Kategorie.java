@@ -7,23 +7,21 @@ import jakarta.persistence.*;
 public class Kategorie {
 
     @Id
-    @Column
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 50)
     private String name;
 
     protected Kategorie() {
 
     }
 
-    public Kategorie(String name, int id) {
+    public Kategorie(String name) {
         this.name = name;
-        this.id = id;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
