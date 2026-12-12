@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Meine ToDos</title>
+</head>
+<body>
+<h1>Meine ToDos</h1>
+
+<table>
+    <thead>
+    <tr>
+        <th>Titel</th>
+        <th>Priorität</th>
+        <th>Fällig am</th>
+        <th>Erledigt</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="todo : ${todos}">
+        <td th:text="${todo.titel}">Titel</td>
+        <td th:text="${todo.prioritaet.gewichtung}">hoch</td>
+        <td th:text="${todo.faelligkeit != null} ? ${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')} : '–'">01.01.2026</td>
+        <td th:text="${todo.erledigt} ? 'ja' : 'nein'">nein</td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(todos)}">
+        <td colspan="4">Keine ToDos vorhanden 🎉</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
