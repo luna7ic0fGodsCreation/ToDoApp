@@ -6,7 +6,22 @@
 </head>
 <body>
 <h1>Meine ToDos</h1>
+<form method="post" th:action="@{/todos}">
+    <input type="text" name="titel" placeholder="Was ist zu tun?" required maxlength="100">
 
+    <select name="prioritaet">
+        <option th:each="p : ${prioritaeten}"
+                th:value="${p.gewichtung}"
+                th:text="${p.gewichtung}"
+                th:selected="${p.gewichtung == 'mittel'}">mittel
+        </option>
+    </select>
+
+    <input type="date" name="faelligkeit">
+    <input type="text" name="beschreibung" placeholder="Beschreibung (optional)" maxlength="500">
+
+    <button type="submit">Hinzufügen</button>
+</form>
 <table>
     <thead>
     <tr>
@@ -20,7 +35,9 @@
     <tr th:each="todo : ${todos}">
         <td th:text="${todo.titel}">Titel</td>
         <td th:text="${todo.prioritaet.gewichtung}">hoch</td>
-        <td th:text="${todo.faelligkeit != null} ? ${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')} : '–'">01.01.2026</td>
+        <td th:text="${todo.faelligkeit != null} ? ${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')} : '–'">
+            01.01.2026
+        </td>
         <td th:text="${todo.erledigt} ? 'ja' : 'nein'">nein</td>
     </tr>
     <tr th:if="${#lists.isEmpty(todos)}">
