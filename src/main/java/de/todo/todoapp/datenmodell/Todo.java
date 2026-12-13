@@ -109,4 +109,19 @@ public class Todo {
     public void setKategorie(Kategorie kategorie) {
         this.kategorie = kategorie;
     }
+
+    // Wird nicht gespeichert, sondern bei jedem Aufruf aus dem Datum berechnet.
+    public String getFristStatus() {
+        if (erledigt || faelligkeit == null) {
+            return "";
+        }
+        LocalDate heute = LocalDate.now();
+        if (faelligkeit.isBefore(heute)) {
+            return "ueberfaellig";
+        }
+        if (!faelligkeit.isAfter(heute.plusDays(2))) {
+            return "bald";
+        }
+        return "";
+    }
 }

@@ -3,6 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <title>Meine ToDos</title>
+    <style>
+        .ueberfaellig {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .bald {
+            color: #d68910;
+        }
+    </style>
 </head>
 <body>
 <h1>Meine ToDos</h1>
@@ -29,19 +39,30 @@
         <th>Priorität</th>
         <th>Fällig am</th>
         <th>Erledigt</th>
+        <th>Aktionen</th>
     </tr>
     </thead>
     <tbody>
-    <tr th:each="todo : ${todos}">
+    <tr th:each="todo : ${todos}"
+        th:class="${todo.fristStatus}"
+        th:style="${todo.erledigt} ? 'text-decoration: line-through; opacity: 0.6' : ''">
         <td th:text="${todo.titel}">Titel</td>
         <td th:text="${todo.prioritaet.gewichtung}">hoch</td>
         <td th:text="${todo.faelligkeit != null} ? ${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')} : '–'">
             01.01.2026
         </td>
         <td th:text="${todo.erledigt} ? 'ja' : 'nein'">nein</td>
+        <td>
+            <form method="post" th:action="@{/todos/{id}/erledigt(id=${todo.id})}" style="display:inline">
+                <button type="submit" th:text="${todo.erledigt} ? '↩' : '✓'">✓</button>
+            </form>
+            <form method="post" th:action="@{/todos/{id}/loeschen(id=${todo.id})}" style="display:inline">
+                <button type="submit">🗑</button>
+            </form>
+        </td>
     </tr>
     <tr th:if="${#lists.isEmpty(todos)}">
-        <td colspan="4">Keine ToDos vorhanden 🎉</td>
+        <td colspan="5">Keine ToDos vorhanden </td>
     </tr>
     </tbody>
 </table>
