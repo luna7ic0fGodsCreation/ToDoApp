@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "todo")
-public class ToDo {
+public class Todo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,9 +25,9 @@ public class ToDo {
     @Column(nullable = false)
     private boolean erledigt = false;
 
-    // Beziehung ToDo -> Prioritaet (Kardinalitaet: MC zu 1)
-    // Viele ToDos koennen dieselbe Prioritaet haben, jedes ToDo hat genau eine.
-    // optional = false: Hibernate laesst kein ToDo ohne Prioritaet zu.
+    // Beziehung Todo -> Prioritaet (Kardinalitaet: MC zu 1)
+    // Viele Todos koennen dieselbe Prioritaet haben, jedes Todo hat genau eine.
+    // optional = false: Hibernate laesst kein Todo ohne Prioritaet zu.
     @ManyToOne(optional = false)
     // Fremdschluessel-Spalte "prioritaet_gewichtung" in der Tabelle todo,
     // verweist auf den Primaerschluessel "gewichtung" der Tabelle prioritaet.
@@ -35,8 +35,8 @@ public class ToDo {
     @JoinColumn(name = "prioritaet_gewichtung", nullable = false)
     private Prioritaet prioritaet;
 
-    // Beziehung ToDo -> Kategorie (Kardinalitaet: MC zu C)
-    // Viele ToDos koennen dieselbe Kategorie haben, ein ToDo hat keine oder eine.
+    // Beziehung Todo -> Kategorie (Kardinalitaet: MC zu C)
+    // Viele Todos koennen dieselbe Kategorie haben, ein Todo hat keine oder eine.
     // Ohne optional = false ist die Kategorie freiwillig.
     @ManyToOne
     // Fremdschluessel-Spalte "kategorie_id" in der Tabelle todo,
@@ -44,16 +44,16 @@ public class ToDo {
     // Ohne nullable = false darf die Spalte leer (NULL) sein.
     @JoinColumn(name = "kategorie_id")
     // Wird eine Kategorie geloescht, setzt die Datenbank kategorie_id
-    // bei allen zugehoerigen ToDos auf NULL (ON DELETE SET NULL).
-    // Die ToDos bleiben also erhalten, nur ohne Kategorie.
+    // bei allen zugehoerigen Todos auf NULL (ON DELETE SET NULL).
+    // Die Todos bleiben also erhalten, nur ohne Kategorie.
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Kategorie kategorie;
 
-    protected ToDo() {
+    protected Todo() {
 
     }
 
-    public ToDo(String titel, Prioritaet prioritaet) {
+    public Todo(String titel, Prioritaet prioritaet) {
         this.titel = titel;
         this.prioritaet = prioritaet;
     }
@@ -108,5 +108,20 @@ public class ToDo {
 
     public void setKategorie(Kategorie kategorie) {
         this.kategorie = kategorie;
+    }
+
+    // Wird nicht gespeichert, sondern bei jedem Aufruf aus dem Datum berechnet.
+    public String getFristStatus() {
+        if (erledigt || faelligkeit == null) {
+            return "";
+        }
+        LocalDate heute = LocalDate.now();
+        if (faelligkeit.isBefore(heute)) {
+            return "ueberfaellig";
+        }
+        if (!faelligkeit.isAfter(heute.plusDays(2))) {
+            return "bald";
+        }
+        return "";
     }
 }
