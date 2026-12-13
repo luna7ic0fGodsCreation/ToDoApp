@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
-
+import java.util.List;
 import java.time.LocalDate;
 
 @Controller
@@ -31,12 +31,35 @@ public class TodoController {
     }
 
     @GetMapping("/")
-    public String liste(Model model) {
-        model.addAttribute("todos",
-                todoRepository.findAllByOrderByPrioritaetSortierungAscFaelligkeitAsc());
-        model.addAttribute("prioritaeten",
-                prioritaetRepository.findAllByOrderBySortierungAsc());
+    public String liste(@RequestParam(required = false) Long kategorie,
+                        @RequestParam(required = false) String status,
+                        Model model) {
+
+        List<Todo> todos = todoRepository.findAllByOrderByPrioritaetSortierungAscFaelligkeitAsc();
+
+        // Filter nach Kategorie
+        if (kategorie != null) {
+            todos = todos.stream()
+                    .filter(t -> t.getKategorie() != null
+                            && t.getKategorie().getId().equals(kategorie))
+                    .toList();
+        }
+
+        // Filter nach Status
+        if ("offen".equals(status)) {
+            todos = todos.stream().filter(t -> !t.isErledigt()).toList();
+        } else if ("erledigt".equals(status)) {
+            todos = todos.stream().filter(Todo::isErledigt).toList();
+        }
+
+        model.addAttribute("todos", todos);
+        model.addAttribute("prioritaeten", prioritaetRepository.findAllByOrderBySortierungAsc());
         model.addAttribute("kategorien", kategorieRepository.findAllByOrderByNameAsc());
+
+        // Damit die Dropdowns nach dem Filtern die Auswahl behalten
+        model.addAttribute("gewaehlteKategorie", kategorie);
+        model.addAttribute("gewaehlterStatus", status);
+
         return "index";
     }
 
