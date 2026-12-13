@@ -1,7 +1,9 @@
 package de.todo.todoapp.controller;
 
+import de.todo.todoapp.datenmodell.Kategorie;
 import de.todo.todoapp.datenmodell.Prioritaet;
 import de.todo.todoapp.datenmodell.Todo;
+import de.todo.todoapp.repository.KategorieRepository;
 import de.todo.todoapp.repository.PrioritaetRepository;
 import de.todo.todoapp.repository.TodoRepository;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,11 +21,13 @@ public class TodoController {
 
     private final TodoRepository todoRepository;
     private final PrioritaetRepository prioritaetRepository;
+    private final KategorieRepository kategorieRepository;
 
     public TodoController(TodoRepository todoRepository,
-                          PrioritaetRepository prioritaetRepository) {
+                          PrioritaetRepository prioritaetRepository, KategorieRepository kategorieRepository) {
         this.todoRepository = todoRepository;
         this.prioritaetRepository = prioritaetRepository;
+        this.kategorieRepository = kategorieRepository;
     }
 
     @GetMapping("/")
@@ -32,6 +36,7 @@ public class TodoController {
                 todoRepository.findAllByOrderByPrioritaetSortierungAscFaelligkeitAsc());
         model.addAttribute("prioritaeten",
                 prioritaetRepository.findAllByOrderBySortierungAsc());
+        model.addAttribute("kategorien", kategorieRepository.findAllByOrderByNameAsc());
         return "index";
     }
 
@@ -40,7 +45,8 @@ public class TodoController {
                           @RequestParam String prioritaet,
                           @RequestParam(required = false)
                           @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate faelligkeit,
-                          @RequestParam(required = false) String beschreibung) {
+                          @RequestParam(required = false) String beschreibung,
+                          @RequestParam(required = false) Long kategorie) {
 
         Prioritaet ausgewaehltePrioritaet = prioritaetRepository
                 .findById(prioritaet)
@@ -51,6 +57,10 @@ public class TodoController {
 
         if (beschreibung != null && !beschreibung.isBlank()) {
             todo.setBeschreibung(beschreibung);
+        }
+
+        if (kategorie != null) {
+            todo.setKategorie(kategorieRepository.findById(kategorie).orElseThrow());
         }
 
         todoRepository.save(todo);
@@ -68,6 +78,21 @@ public class TodoController {
     @PostMapping("/todos/{id}/loeschen")
     public String loeschen(@PathVariable Long id) {
         todoRepository.deleteById(id);
+        return "redirect:/";
+    }
+
+    @PostMapping("/kategorien")
+    public String kategorieAnlegen(@RequestParam String name) {
+        String bereinigt = name.trim();
+        if (!bereinigt.isEmpty() && !kategorieRepository.existsByNameIgnoreCase(bereinigt)) {
+            kategorieRepository.save(new Kategorie(bereinigt));
+        }
+        return "redirect:/";
+    }
+
+    @PostMapping("/kategorien/{id}/loeschen")
+    public String kategorieLoeschen(@PathVariable Long id) {
+        kategorieRepository.deleteById(id);
         return "redirect:/";
     }
 }
