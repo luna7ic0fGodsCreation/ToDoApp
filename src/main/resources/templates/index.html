@@ -27,16 +27,43 @@
         </option>
     </select>
 
+    <select name="kategorie">
+        <option value="">Keine Kategorie</option>
+        <option th:each="k : ${kategorien}"
+                th:value="${k.id}"
+                th:text="${k.name}">Kategorie
+        </option>
+    </select>
+
     <input type="date" name="faelligkeit">
     <input type="text" name="beschreibung" placeholder="Beschreibung (optional)" maxlength="500">
 
     <button type="submit">Hinzufügen</button>
+</form>
+<form method="get" th:action="@{/}">
+    <select name="kategorie">
+        <option value="">Alle Kategorien</option>
+        <option th:each="k : ${kategorien}"
+                th:value="${k.id}"
+                th:text="${k.name}"
+                th:selected="${k.id == gewaehlteKategorie}">Uni</option>
+    </select>
+
+    <select name="status">
+        <option value="">Alle</option>
+        <option value="offen" th:selected="${gewaehlterStatus == 'offen'}">Offen</option>
+        <option value="erledigt" th:selected="${gewaehlterStatus == 'erledigt'}">Erledigt</option>
+    </select>
+
+    <button type="submit">Filtern</button>
+    <a th:href="@{/}">Zurücksetzen</a>
 </form>
 <table>
     <thead>
     <tr>
         <th>Titel</th>
         <th>Priorität</th>
+        <th>Kategorie</th>
         <th>Fällig am</th>
         <th>Erledigt</th>
         <th>Aktionen</th>
@@ -48,6 +75,7 @@
         th:style="${todo.erledigt} ? 'text-decoration: line-through; opacity: 0.6' : ''">
         <td th:text="${todo.titel}">Titel</td>
         <td th:text="${todo.prioritaet.gewichtung}">hoch</td>
+        <td th:text="${todo.kategorie != null} ? ${todo.kategorie.name} : '–'">Uni</td>
         <td th:text="${todo.faelligkeit != null} ? ${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')} : '–'">
             01.01.2026
         </td>
@@ -62,9 +90,22 @@
         </td>
     </tr>
     <tr th:if="${#lists.isEmpty(todos)}">
-        <td colspan="5">Keine ToDos vorhanden </td>
+        <td colspan="6">Keine ToDos vorhanden</td>
     </tr>
     </tbody>
 </table>
+<h2>Kategorien</h2>
+<form method="post" th:action="@{/kategorien}">
+    <input type="text" name="name" placeholder="Neue Kategorie" required maxlength="50">
+    <button type="submit">Anlegen</button>
+</form>
+<ul>
+    <li th:each="k : ${kategorien}">
+        <span th:text="${k.name}">Uni</span>
+        <form method="post" th:action="@{/kategorien/{id}/loeschen(id=${k.id})}" style="display:inline">
+            <button type="submit">🗑</button>
+        </form>
+    </li>
+</ul>
 </body>
 </html>
