@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Ein Abschnitt der Liste (z. B. "Überfällig") mit seinen ToDos.
+     Wird nur angezeigt, wenn die Liste nicht leer ist. -->
+<section th:fragment="abschnitt(titel, klasse, liste)"
+         class="abschnitt" th:classappend="${klasse}"
+         th:unless="${#lists.isEmpty(liste)}">
+
+    <h2>
+        <span th:text="${titel}">Überfällig</span>
+        <span class="anzahl" th:text="${#lists.size(liste)}">2</span>
+    </h2>
+
+    <ul class="liste">
+        <li class="eintrag"
+            th:each="todo : ${liste}"
+            th:classappend="|prio-${todo.prioritaet.gewichtung} ${todo.erledigt ? 'erledigt' : todo.fristStatus}|">
+
+            <form class="abhaken" method="post" th:action="@{/todos/{id}/erledigt(id=${todo.id})}">
+                <button type="submit" class="haken"
+                        th:attr="aria-label=${todo.erledigt} ? 'Wieder öffnen' : 'Als erledigt markieren'"
+                        aria-label="Als erledigt markieren"></button>
+            </form>
+
+            <span class="prio" th:title="${'Priorität ' + todo.prioritaet.gewichtung}" title="Priorität hoch"></span>
+
+            <div class="inhalt">
+                <p class="titel" th:text="${todo.titel}">Präsentation vorbereiten</p>
+                <p class="notiz" th:if="${todo.beschreibung != null}" th:text="${todo.beschreibung}">Folien und Demo</p>
+            </div>
+
+            <div class="spalte-kategorie">
+                <p class="kategorie" th:if="${todo.kategorie != null}" th:text="${todo.kategorie.name}">Uni</p>
+            </div>
+
+            <div class="spalte-frist">
+                <p class="frist" th:if="${todo.faelligkeit != null}">
+                    <time th:datetime="${todo.faelligkeit}"
+                          th:text="${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')}">21.12.2026</time>
+                </p>
+            </div>
+
+            <form class="loeschen" method="post" th:action="@{/todos/{id}/loeschen(id=${todo.id})}">
+                <button type="submit" class="kreuz" aria-label="ToDo löschen">×</button>
+            </form>
+        </li>
+    </ul>
+</section>
+
+</body>
+</html>
