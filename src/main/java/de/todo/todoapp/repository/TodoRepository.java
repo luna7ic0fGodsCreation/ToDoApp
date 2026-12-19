@@ -8,6 +8,6 @@ import java.util.List;
 public interface TodoRepository extends JpaRepository<Todo, Long> {
 
     // Spring erzeug Abfrage aus Methodennamen:
-    // ORDER BY prioritaet.sortierung ASC, faelligkeit ASC
-    List<Todo> findAllByOrderByPrioritaetSortierungAscFaelligkeitAsc();
+    // ORDER BY faelligkeit ASC, prioritaet.sortierung ASC
+    List<Todo> findAllByOrderByFaelligkeitAscPrioritaetSortierungAsc();
 }

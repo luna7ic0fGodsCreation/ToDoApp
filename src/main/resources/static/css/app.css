@@ -1,0 +1,422 @@
+/* ============================================================
+   Meine ToDos – Gestaltung "Schreibmaschine"
+   Schrift: Courier Prime (SIL Open Font License), lokal eingebunden.
+   Farben "Leuchtstift": weißes Papier, schwarze Tinte, Pink für Wichtiges.
+   Hell oder dunkel je nach Einstellung des Betriebssystems.
+   ============================================================ */
+
+@font-face {
+    font-family: "Courier Prime";
+    src: url("../fonts/courier-prime-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Courier Prime";
+    src: url("../fonts/courier-prime-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Courier Prime";
+    src: url("../fonts/courier-prime-latin-400-italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ---------- Farben ---------- */
+:root {
+    --tisch: #d7d9d6;      /* Hintergrund hinter dem Blatt */
+    --blatt: #ffffff;      /* das Blatt */
+    --tinte: #1d1d1f;      /* Schrift */
+    --rot: #d4005f;        /* Pink: hoch, überfällig */
+    --blass: #74757a;      /* Nebeninformationen */
+    --linie: #d6d6d3;      /* gestrichelte Linien */
+    --schatten: rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --tisch: #1e2024;
+        --blatt: #2a2d33;
+        --tinte: #f2f2ee;
+        --rot: #ff6fae;
+        --blass: #a3a5ab;
+        --linie: #444852;
+        --schatten: rgba(0, 0, 0, 0.45);
+    }
+}
+
+/* ---------- Grundlagen ---------- */
+* { box-sizing: border-box; }
+
+html {
+    font-family: "Courier Prime", "Courier New", ui-monospace, monospace;
+    font-size: 106.25%;               /* Courier wirkt klein, daher 17px */
+    line-height: 1.5;
+    color: var(--tinte);
+    background: var(--tisch);
+    -webkit-font-smoothing: antialiased;
+}
+
+body { margin: 0; padding: 3rem 1rem 5rem; }
+
+p, h1, h2, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+.unsichtbar {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 2px solid var(--tinte);
+    outline-offset: 3px;
+}
+
+/* ---------- Das Blatt ---------- */
+.blatt {
+    max-width: 54rem;
+    margin: 0 auto;
+    padding: 3.5rem 4rem 3rem;
+    background: var(--blatt);
+    box-shadow: 0 1px 2px var(--schatten), 0 24px 48px -28px var(--schatten);
+}
+
+/* ---------- Kopf ---------- */
+.kopf {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.kopf h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+
+.heute {
+    margin-top: 0.4rem;
+    font-style: italic;
+    color: var(--blass);
+}
+
+.zaehler {
+    white-space: nowrap;
+    color: var(--blass);
+    padding-top: 0.6rem;
+}
+.zaehler strong { color: var(--tinte); font-size: 1.25rem; }
+
+/* ---------- Formularelemente ---------- */
+input, select, button { font: inherit; color: inherit; }
+
+input[type="text"], input[type="date"], select {
+    height: 2.4rem;
+    padding: 0 0.25rem;
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid var(--linie);
+    border-radius: 0;
+}
+input::placeholder { color: var(--blass); opacity: 0.8; }
+input:focus, select:focus { outline: none; border-bottom-color: var(--tinte); }
+select option { background: var(--blatt); color: var(--tinte); }
+
+label span {
+    display: block;
+    font-size: 0.875rem;
+    font-style: italic;
+    color: var(--blass);
+}
+
+.knopf {
+    height: 2.4rem;
+    padding: 0 1.1rem;
+    background: var(--tinte);
+    color: var(--blatt);
+    border: 1.5px solid var(--tinte);
+    border-radius: 0;
+    font-weight: 700;
+    cursor: pointer;
+}
+.knopf:hover { background: transparent; color: var(--tinte); }
+.knopf.leise { background: transparent; color: var(--tinte); }
+.knopf.leise:hover { background: var(--tinte); color: var(--blatt); }
+
+/* ---------- Neues ToDo ---------- */
+.neu-zeile {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+}
+.neu-titel {
+    flex: 1;
+    min-width: 0;
+    height: 3rem !important;
+    font-size: 1.3rem;
+    border-bottom: 2px solid var(--tinte) !important;
+}
+.neu-zeile .knopf { height: 3rem; }
+
+.neu-mehr { margin-top: 0.9rem; }
+.neu-mehr summary {
+    width: fit-content;
+    max-width: 100%;
+    list-style: none;
+    cursor: pointer;
+    color: var(--blass);
+}
+.neu-mehr summary::-webkit-details-marker { display: none; }
+.neu-mehr summary::before { content: "+ "; color: var(--tinte); font-weight: 700; }
+.neu-mehr[open] summary::before { content: "− "; }
+.neu-mehr summary:hover { color: var(--tinte); }
+
+.neu-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.5rem;
+    margin-top: 0.75rem;
+}
+.neu-details .breit { flex: 1; min-width: 12rem; }
+.neu-details .breit input { width: 100%; }
+
+/* ---------- Filter ---------- */
+.filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1.5px dashed var(--linie);
+}
+.filter .knopf { height: 2.2rem; }
+.zuruecksetzen { color: var(--blass); padding-bottom: 0.4rem; }
+.zuruecksetzen:hover { color: var(--tinte); }
+
+/* ---------- Abschnitte ---------- */
+.abschnitt { margin-top: 2.75rem; }
+
+.abschnitt h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid currentColor;
+}
+.anzahl { font-size: 1rem; font-weight: 400; color: var(--blass); }
+.anzahl::before { content: "("; }
+.anzahl::after { content: ")"; }
+
+.zeit-ueberfaellig h2 { color: var(--rot); }
+.zeit-ohne h2, .zeit-erledigt h2 { color: var(--blass); border-bottom-width: 1.5px; }
+
+/* ---------- Einträge ---------- */
+.eintrag {
+    display: grid;
+    grid-template-columns: 2.4rem 2.6rem 1fr 7rem 7rem 2rem;
+    align-items: baseline;
+    column-gap: 0.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1.5px dashed var(--linie);
+}
+
+.abhaken, .loeschen { margin: 0; }
+
+/* [ ] und [x] zum Abhaken */
+.haken {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 700;
+}
+.haken::before { content: "[ ]"; }
+.haken:hover::before { content: "[x]"; color: var(--rot); }
+.erledigt .haken::before { content: "[x]"; }
+.erledigt .haken:hover::before { content: "[ ]"; color: var(--tinte); }
+
+/* Priorität als Ausrufezeichen */
+.prio { font-weight: 700; }
+.prio-hoch .prio::before    { content: "!!!"; color: var(--rot); }
+.prio-mittel .prio::before  { content: "!!"; }
+.prio-niedrig .prio::before { content: "!"; color: var(--blass); }
+
+.inhalt { min-width: 0; }
+.titel { display: inline; overflow-wrap: anywhere; }
+.notiz { display: block; }
+.notiz {
+    margin-top: 0.1rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--blass);
+    max-width: 60ch;
+}
+
+.spalte-kategorie { text-align: right; min-width: 0; }
+.kategorie {
+    color: var(--blass);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kategorie::before { content: "@"; }
+
+.spalte-frist { text-align: right; }
+.frist { white-space: nowrap; }
+.ueberfaellig .frist { color: var(--rot); font-weight: 700; }
+.bald .frist { font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+
+.kreuz {
+    padding: 0 0.3rem;
+    border: 0;
+    background: transparent;
+    color: var(--blass);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.5;
+}
+.eintrag:hover .kreuz, .kreuz:focus-visible { opacity: 1; }
+.kreuz:hover { color: var(--rot); }
+
+/* Erledigt */
+.erledigt .titel {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+}
+.erledigt { color: var(--blass); }
+.erledigt .prio::before { color: inherit; }
+
+/* Leere Liste */
+.leer {
+    margin-top: 3rem;
+    font-style: italic;
+    color: var(--blass);
+}
+
+/* ---------- Kategorien ---------- */
+.kategorien {
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    border-top: 1.5px dashed var(--linie);
+}
+.kategorien h2 { font-size: 1rem; font-weight: 700; margin-bottom: 0.6rem; }
+
+.kategorie-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 0.75rem;
+}
+.kategorie-liste li { display: flex; align-items: baseline; }
+.kategorie-liste li span::before { content: "@"; color: var(--blass); }
+.kategorie-liste form { margin: 0; }
+.kategorie-liste .kreuz { opacity: 0.7; }
+
+.kategorie-neu {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    max-width: 28rem;
+}
+.kategorie-neu input { flex: 1; min-width: 0; }
+
+/* ---------- Schmale Bildschirme ---------- */
+@media (max-width: 46rem) {
+    body { padding: 0; }
+    .blatt { padding: 2rem 1.25rem 3rem; box-shadow: none; min-height: 100vh; }
+    .kopf { flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+    .zaehler { padding-top: 0; }
+
+    .neu-zeile { flex-direction: column; align-items: stretch; }
+    .neu-titel { flex: none; }
+    .neu-details label:not(.breit) { flex: 1 1 8rem; }
+    .neu-details select, .neu-details input { width: 100%; }
+
+    .eintrag {
+        grid-template-columns: 2.4rem 2.6rem 1fr 2rem;
+        row-gap: 0.15rem;
+    }
+    .spalte-kategorie, .spalte-frist { grid-row: 2; text-align: left; }
+    .spalte-kategorie { grid-column: 3; }
+    .spalte-frist { grid-column: 3 / 5; text-align: right; }
+    .loeschen { grid-column: 4; grid-row: 1; }
+    .kreuz { opacity: 1; }
+}
+
+
+/* ============================================================
+   Stimmung: Papierkorn, Tinte, zweites Blatt
+   ============================================================ */
+
+/* feines Korn auf Tisch und Blatt (SVG-Rauschen, keine Bilddatei nötig) */
+body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+}
+.blatt {
+    position: relative;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+}
+
+/* ein zweites Blatt, leicht verdreht darunter */
+.blatt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--blatt);
+    box-shadow: 0 1px 2px var(--schatten);
+    transform: rotate(1.1deg) translate(6px, 4px);
+    filter: brightness(0.97);
+}
+
+/* Tinte läuft ein ganz kleines bisschen aus */
+.blatt { text-shadow: 0 0 0.6px currentColor; }
+
+@media (max-width: 46rem) {
+    .blatt::before { display: none; }
+}
+
+/* ============================================================
+   Blättern
+   ============================================================ */
+.blaettern {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+.blaettern a { color: var(--tinte); font-weight: 700; text-underline-offset: 0.2em; }
+.blaettern a:hover { color: var(--rot); }
+.blaettern a[rel="next"] { justify-self: end; }
+.seitenzahl { color: var(--blass); white-space: nowrap; }
+
+/* Gibt es noch weitere Blätter, liegt ein drittes Blatt im Stapel */
+.weitere-blaetter::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--blatt);
+    box-shadow: 0 1px 2px var(--schatten);
+    transform: rotate(-1.4deg) translate(-8px, 8px);
+    filter: brightness(0.93);
+}
+@media (max-width: 46rem) {
+    .weitere-blaetter::after { display: none; }
+}

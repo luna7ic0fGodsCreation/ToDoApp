@@ -13,11 +13,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.time.LocalDate;
 
 @Controller
 public class TodoController {
+
+    // So viele ToDos passen auf ein "Blatt", danach wird umgeblättert
+    private static final int TODOS_PRO_BLATT = 10;
 
     private final TodoRepository todoRepository;
     private final PrioritaetRepository prioritaetRepository;
@@ -33,9 +38,10 @@ public class TodoController {
     @GetMapping("/")
     public String liste(@RequestParam(required = false) Long kategorie,
                         @RequestParam(required = false) String status,
+                        @RequestParam(defaultValue = "1") int blatt,
                         Model model) {
 
-        List<Todo> todos = todoRepository.findAllByOrderByPrioritaetSortierungAscFaelligkeitAsc();
+        List<Todo> todos = todoRepository.findAllByOrderByFaelligkeitAscPrioritaetSortierungAsc();
 
         // Filter nach Kategorie
         if (kategorie != null) {
@@ -52,7 +58,21 @@ public class TodoController {
             todos = todos.stream().filter(Todo::isErledigt).toList();
         }
 
-        model.addAttribute("todos", todos);
+        // In die Reihenfolge der Abschnitte bringen (Überfällig, Bald fällig, Später, Ohne Datum, Erledigt).
+        // sort() ist stabil: Innerhalb eines Abschnitts bleibt die Sortierung aus dem Repository erhalten.
+        List<Todo> sortiert = new ArrayList<>(todos);
+        sortiert.sort(Comparator.comparingInt(TodoController::abschnitt));
+
+        // Blättern: nur die ToDos des gewünschten Blatts weitergeben
+        int anzahlBlaetter = Math.max(1, (int) Math.ceil(sortiert.size() / (double) TODOS_PRO_BLATT));
+        int aktuellesBlatt = Math.min(Math.max(blatt, 1), anzahlBlaetter);
+        int von = (aktuellesBlatt - 1) * TODOS_PRO_BLATT;
+        int bis = Math.min(von + TODOS_PRO_BLATT, sortiert.size());
+
+        model.addAttribute("todos", sortiert.subList(von, bis));
+        model.addAttribute("anzahlOffen", sortiert.stream().filter(t -> !t.isErledigt()).count());
+        model.addAttribute("blatt", aktuellesBlatt);
+        model.addAttribute("anzahlBlaetter", anzahlBlaetter);
         model.addAttribute("prioritaeten", prioritaetRepository.findAllByOrderBySortierungAsc());
         model.addAttribute("kategorien", kategorieRepository.findAllByOrderByNameAsc());
 
@@ -61,6 +81,15 @@ public class TodoController {
         model.addAttribute("gewaehlterStatus", status);
 
         return "index";
+    }
+
+    // Nummer des Abschnitts, in dem ein ToDo angezeigt wird
+    private static int abschnitt(Todo todo) {
+        if (todo.isErledigt()) return 4;
+        if ("ueberfaellig".equals(todo.getFristStatus())) return 0;
+        if ("bald".equals(todo.getFristStatus())) return 1;
+        if (todo.getFaelligkeit() != null) return 2;
+        return 3;
     }
 
     @PostMapping("/todos")

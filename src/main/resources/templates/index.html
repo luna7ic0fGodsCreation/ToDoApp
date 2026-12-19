@@ -2,110 +2,132 @@
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Meine ToDos</title>
-    <style>
-        .ueberfaellig {
-            color: #c0392b;
-            font-weight: bold;
-        }
-
-        .bald {
-            color: #d68910;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="../static/css/app.css">
 </head>
 <body>
-<h1>Meine ToDos</h1>
-<form method="post" th:action="@{/todos}">
-    <input type="text" name="titel" placeholder="Was ist zu tun?" required maxlength="100">
+<main class="blatt" th:classappend="${blatt < anzahlBlaetter} ? 'weitere-blaetter'">
 
-    <select name="prioritaet">
-        <option th:each="p : ${prioritaeten}"
-                th:value="${p.gewichtung}"
-                th:text="${p.gewichtung}"
-                th:selected="${p.gewichtung == 'mittel'}">mittel
-        </option>
-    </select>
+    <!-- Kopf -->
+    <header class="kopf">
+        <div>
+            <h1>Meine ToDos</h1>
+            <p class="heute" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, d. MMMM yyyy')}">Dienstag, 15. Dezember 2026</p>
+        </div>
+        <p class="zaehler"><strong th:text="${anzahlOffen}">5</strong> offen</p>
+    </header>
 
-    <select name="kategorie">
-        <option value="">Keine Kategorie</option>
-        <option th:each="k : ${kategorien}"
-                th:value="${k.id}"
-                th:text="${k.name}">Kategorie
-        </option>
-    </select>
+    <!-- Neues ToDo: Titel immer sichtbar, Details einklappbar -->
+    <form class="neu" method="post" th:action="@{/todos}">
+        <div class="neu-zeile">
+            <label class="unsichtbar" for="titel">Titel</label>
+            <input id="titel" class="neu-titel" type="text" name="titel"
+                   placeholder="Was steht an?" required maxlength="100" autocomplete="off">
+            <button class="knopf" type="submit">Hinzufügen</button>
+        </div>
+        <details class="neu-mehr">
+            <summary>Priorität, Kategorie, Datum, Notiz</summary>
+            <div class="neu-details">
+                <label>
+                    <span>Priorität</span>
+                    <select name="prioritaet">
+                        <option th:each="p : ${prioritaeten}"
+                                th:value="${p.gewichtung}"
+                                th:text="${p.gewichtung}"
+                                th:selected="${p.gewichtung == 'mittel'}">mittel</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Kategorie</span>
+                    <select name="kategorie">
+                        <option value="">keine</option>
+                        <option th:each="k : ${kategorien}"
+                                th:value="${k.id}"
+                                th:text="${k.name}">Uni</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Fällig am</span>
+                    <input type="date" name="faelligkeit">
+                </label>
+                <label class="breit">
+                    <span>Notiz</span>
+                    <input type="text" name="beschreibung" placeholder="optional" maxlength="500">
+                </label>
+            </div>
+        </details>
+    </form>
 
-    <input type="date" name="faelligkeit">
-    <input type="text" name="beschreibung" placeholder="Beschreibung (optional)" maxlength="500">
+    <!-- Filter: GET, verändert keine Daten -->
+    <form class="filter" method="get" th:action="@{/}">
+        <label>
+            <span>Kategorie</span>
+            <select name="kategorie">
+                <option value="">alle</option>
+                <option th:each="k : ${kategorien}"
+                        th:value="${k.id}"
+                        th:text="${k.name}"
+                        th:selected="${k.id == gewaehlteKategorie}">Uni</option>
+            </select>
+        </label>
+        <label>
+            <span>Status</span>
+            <select name="status">
+                <option value="">alle</option>
+                <option value="offen" th:selected="${gewaehlterStatus == 'offen'}">offen</option>
+                <option value="erledigt" th:selected="${gewaehlterStatus == 'erledigt'}">erledigt</option>
+            </select>
+        </label>
+        <button class="knopf leise" type="submit">Anzeigen</button>
+        <a class="zuruecksetzen" th:href="@{/}"
+           th:if="${gewaehlteKategorie != null or (gewaehlterStatus != null and gewaehlterStatus != '')}">Filter zurücksetzen</a>
+    </form>
 
-    <button type="submit">Hinzufügen</button>
-</form>
-<form method="get" th:action="@{/}">
-    <select name="kategorie">
-        <option value="">Alle Kategorien</option>
-        <option th:each="k : ${kategorien}"
-                th:value="${k.id}"
-                th:text="${k.name}"
-                th:selected="${k.id == gewaehlteKategorie}">Uni</option>
-    </select>
+    <!-- Abschnitte nach Fälligkeit. Der Fristen-Status wird in Todo.getFristStatus() berechnet.
+         Leere Abschnitte werden nicht angezeigt (siehe fragmente.html). -->
+    <th:block th:replace="~{fragmente :: abschnitt('Überfällig', 'zeit-ueberfaellig', ${todos.?[fristStatus == 'ueberfaellig']})}"></th:block>
+    <th:block th:replace="~{fragmente :: abschnitt('Bald fällig', 'zeit-bald', ${todos.?[fristStatus == 'bald']})}"></th:block>
+    <th:block th:replace="~{fragmente :: abschnitt('Später', 'zeit-spaeter', ${todos.?[!erledigt and faelligkeit != null and fristStatus == '']})}"></th:block>
+    <th:block th:replace="~{fragmente :: abschnitt('Ohne Datum', 'zeit-ohne', ${todos.?[!erledigt and faelligkeit == null]})}"></th:block>
+    <th:block th:replace="~{fragmente :: abschnitt('Erledigt', 'zeit-erledigt', ${todos.?[erledigt]})}"></th:block>
 
-    <select name="status">
-        <option value="">Alle</option>
-        <option value="offen" th:selected="${gewaehlterStatus == 'offen'}">Offen</option>
-        <option value="erledigt" th:selected="${gewaehlterStatus == 'erledigt'}">Erledigt</option>
-    </select>
+    <!-- Blättern: Links behalten die gewählten Filter -->
+    <nav class="blaettern" th:if="${anzahlBlaetter > 1}" aria-label="Blätter">
+        <a th:if="${blatt > 1}" rel="prev"
+           th:href="@{/(blatt=${blatt - 1},kategorie=${gewaehlteKategorie},status=${gewaehlterStatus})}">zurückblättern</a>
+        <span th:unless="${blatt > 1}"></span>
+        <span class="seitenzahl" th:text="|– ${blatt} von ${anzahlBlaetter} –|">– 1 von 2 –</span>
+        <a th:if="${blatt < anzahlBlaetter}" rel="next"
+           th:href="@{/(blatt=${blatt + 1},kategorie=${gewaehlteKategorie},status=${gewaehlterStatus})}">weiterblättern</a>
+        <span th:unless="${blatt < anzahlBlaetter}"></span>
+    </nav>
 
-    <button type="submit">Filtern</button>
-    <a th:href="@{/}">Zurücksetzen</a>
-</form>
-<table>
-    <thead>
-    <tr>
-        <th>Titel</th>
-        <th>Priorität</th>
-        <th>Kategorie</th>
-        <th>Fällig am</th>
-        <th>Erledigt</th>
-        <th>Aktionen</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="todo : ${todos}"
-        th:class="${todo.fristStatus}"
-        th:style="${todo.erledigt} ? 'text-decoration: line-through; opacity: 0.6' : ''">
-        <td th:text="${todo.titel}">Titel</td>
-        <td th:text="${todo.prioritaet.gewichtung}">hoch</td>
-        <td th:text="${todo.kategorie != null} ? ${todo.kategorie.name} : '–'">Uni</td>
-        <td th:text="${todo.faelligkeit != null} ? ${#temporals.format(todo.faelligkeit, 'dd.MM.yyyy')} : '–'">
-            01.01.2026
-        </td>
-        <td th:text="${todo.erledigt} ? 'ja' : 'nein'">nein</td>
-        <td>
-            <form method="post" th:action="@{/todos/{id}/erledigt(id=${todo.id})}" style="display:inline">
-                <button type="submit" th:text="${todo.erledigt} ? '↩' : '✓'">✓</button>
-            </form>
-            <form method="post" th:action="@{/todos/{id}/loeschen(id=${todo.id})}" style="display:inline">
-                <button type="submit">🗑</button>
-            </form>
-        </td>
-    </tr>
-    <tr th:if="${#lists.isEmpty(todos)}">
-        <td colspan="6">Keine ToDos vorhanden</td>
-    </tr>
-    </tbody>
-</table>
-<h2>Kategorien</h2>
-<form method="post" th:action="@{/kategorien}">
-    <input type="text" name="name" placeholder="Neue Kategorie" required maxlength="50">
-    <button type="submit">Anlegen</button>
-</form>
-<ul>
-    <li th:each="k : ${kategorien}">
-        <span th:text="${k.name}">Uni</span>
-        <form method="post" th:action="@{/kategorien/{id}/loeschen(id=${k.id})}" style="display:inline">
-            <button type="submit">🗑</button>
+    <p class="leer" th:if="${#lists.isEmpty(todos)}">
+        Hier ist gerade nichts. Trag oben ein, was als Nächstes ansteht.
+    </p>
+
+    <!-- Kategorien verwalten -->
+    <footer class="kategorien">
+        <h2>Kategorien</h2>
+        <ul class="kategorie-liste">
+            <li th:each="k : ${kategorien}">
+                <span th:text="${k.name}">Uni</span>
+                <form method="post" th:action="@{/kategorien/{id}/loeschen(id=${k.id})}">
+                    <button type="submit" class="kreuz"
+                            th:attr="aria-label='Kategorie ' + ${k.name} + ' löschen'"
+                            aria-label="Kategorie löschen">×</button>
+                </form>
+            </li>
+        </ul>
+        <form class="kategorie-neu" method="post" th:action="@{/kategorien}">
+            <label class="unsichtbar" for="kategorie-name">Neue Kategorie</label>
+            <input id="kategorie-name" type="text" name="name" placeholder="Neue Kategorie" required maxlength="50">
+            <button class="knopf leise" type="submit">Anlegen</button>
         </form>
-    </li>
-</ul>
+    </footer>
+
+</main>
 </body>
 </html>
