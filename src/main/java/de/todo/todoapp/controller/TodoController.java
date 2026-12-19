@@ -100,11 +100,16 @@ public class TodoController {
                           @RequestParam(required = false) String beschreibung,
                           @RequestParam(required = false) Long kategorie) {
 
+        // Ein Titel nur aus Leerzeichen wird nicht gespeichert
+        if (titel.isBlank()) {
+            return "redirect:/";
+        }
+
         Prioritaet ausgewaehltePrioritaet = prioritaetRepository
                 .findById(prioritaet)
                 .orElseThrow();
 
-        Todo todo = new Todo(titel, ausgewaehltePrioritaet);
+        Todo todo = new Todo(titel.trim(), ausgewaehltePrioritaet);
         todo.setFaelligkeit(faelligkeit);
 
         if (beschreibung != null && !beschreibung.isBlank()) {
