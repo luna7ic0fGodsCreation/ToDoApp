@@ -62,7 +62,7 @@ html {
     -webkit-font-smoothing: antialiased;
 }
 
-body { margin: 0; padding: 3rem 1rem 5rem; }
+body { margin: 0; padding: 3rem 1rem 5rem; min-height: 100vh; }
 
 p, h1, h2, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -420,3 +420,19 @@ body {
 @media (max-width: 46rem) {
     .weitere-blaetter::after { display: none; }
 }
+
+/* ============================================================
+   Bearbeiten
+   ============================================================ */
+.titel a { color: inherit; text-decoration: none; }
+.titel a:hover { text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 0.2em; }
+
+.zurueck { color: var(--blass); }
+.zurueck:hover { color: var(--tinte); }
+
+.bearbeiten-form { display: grid; gap: 1.25rem; margin-top: 1rem; }
+.bearbeiten-form label input, .bearbeiten-form label select { width: 100%; }
+.bearbeiten-form .neu-titel { width: 100%; }
+.bearbeiten-zeile { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
+.bearbeiten-zeile label { flex: 1 1 10rem; }
+.bearbeiten-knoepfe { display: flex; align-items: baseline; gap: 1.5rem; margin-top: 0.5rem; }

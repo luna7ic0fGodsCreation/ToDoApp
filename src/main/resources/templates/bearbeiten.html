@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>ToDo bearbeiten</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="../static/css/app.css">
+</head>
+<body>
+<main class="blatt">
+
+    <header class="kopf">
+        <div>
+            <h1>ToDo bearbeiten</h1>
+            <p class="heute"><a class="zurueck" th:href="@{/}">zurück zur Liste</a></p>
+        </div>
+    </header>
+
+    <form class="bearbeiten-form" method="post" th:action="@{/todos/{id}(id=${todo.id})}">
+        <label>
+            <span>Titel</span>
+            <input class="neu-titel" type="text" name="titel" th:value="${todo.titel}"
+                   required maxlength="100" autocomplete="off">
+        </label>
+
+        <div class="bearbeiten-zeile">
+            <label>
+                <span>Priorität</span>
+                <select name="prioritaet">
+                    <option th:each="p : ${prioritaeten}"
+                            th:value="${p.gewichtung}"
+                            th:text="${p.gewichtung}"
+                            th:selected="${p.gewichtung == todo.prioritaet.gewichtung}">mittel</option>
+                </select>
+            </label>
+            <label>
+                <span>Kategorie</span>
+                <select name="kategorie">
+                    <option value="">keine</option>
+                    <option th:each="k : ${kategorien}"
+                            th:value="${k.id}"
+                            th:text="${k.name}"
+                            th:selected="${todo.kategorie != null and k.id == todo.kategorie.id}">Uni</option>
+                </select>
+            </label>
+            <label>
+                <span>Fällig am</span>
+                <input type="date" name="faelligkeit" th:value="${todo.faelligkeit}">
+            </label>
+        </div>
+
+        <label>
+            <span>Notiz</span>
+            <input type="text" name="beschreibung" th:value="${todo.beschreibung}"
+                   placeholder="optional" maxlength="500">
+        </label>
+
+        <div class="bearbeiten-knoepfe">
+            <button class="knopf" type="submit">Speichern</button>
+            <a class="zurueck" th:href="@{/}">Abbrechen</a>
+        </div>
+    </form>
+
+</main>
+</body>
+</html>

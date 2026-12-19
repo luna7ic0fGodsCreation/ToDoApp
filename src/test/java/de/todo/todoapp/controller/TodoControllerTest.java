@@ -14,9 +14,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -128,5 +130,44 @@ class TodoControllerTest {
         assertEquals(2, model.get("blatt"));
         assertEquals(2, ((List<?>) model.get("todos")).size());   // 12 - 10 = 2 auf Blatt 2
         assertEquals(12L, model.get("anzahlOffen"));
+    }
+
+    @Test
+    void bearbeitenSeiteWirdAngezeigt() throws Exception {
+        Todo todo = todoRepository.save(new Todo("Lernen", hoch));
+
+        mockMvc.perform(get("/todos/" + todo.getId() + "/bearbeiten"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("bearbeiten"));
+    }
+
+    @Test
+    void bearbeitenSpeichertAlleFelder() throws Exception {
+        Todo todo = new Todo("Alt", hoch);
+        todo.setBeschreibung("alte Notiz");
+        todo = todoRepository.save(todo);
+
+        mockMvc.perform(post("/todos/" + todo.getId())
+                        .param("titel", " Neu ")
+                        .param("prioritaet", "niedrig")
+                        .param("faelligkeit", "2030-01-15")
+                        .param("beschreibung", ""))
+                .andExpect(redirectedUrl("/"));
+
+        Todo geaendert = todoRepository.findById(todo.getId()).orElseThrow();
+        assertEquals("Neu", geaendert.getTitel());
+        assertEquals("niedrig", geaendert.getPrioritaet().getGewichtung());
+        assertEquals(LocalDate.of(2030, 1, 15), geaendert.getFaelligkeit());
+        assertNull(geaendert.getBeschreibung());   // leere Notiz entfernt die alte
+    }
+
+    @Test
+    void bearbeitenMitLeeremTitelAendertNichts() throws Exception {
+        Todo todo = todoRepository.save(new Todo("Bleibt", hoch));
+
+        mockMvc.perform(post("/todos/" + todo.getId()).param("titel", "  ").param("prioritaet", "hoch"))
+                .andExpect(redirectedUrl("/todos/" + todo.getId() + "/bearbeiten"));
+
+        assertEquals("Bleibt", todoRepository.findById(todo.getId()).orElseThrow().getTitel());
     }
 }
