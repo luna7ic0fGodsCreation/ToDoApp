@@ -27,7 +27,8 @@
             <span class="prio" th:title="${'Priorität ' + todo.prioritaet.gewichtung}" title="Priorität hoch"></span>
 
             <div class="inhalt">
-                <p class="titel" th:text="${todo.titel}">Präsentation vorbereiten</p>
+                <p class="titel"><a th:href="@{/todos/{id}/bearbeiten(id=${todo.id})}"
+                                    th:text="${todo.titel}" title="Bearbeiten">Präsentation vorbereiten</a></p>
                 <p class="notiz" th:if="${todo.beschreibung != null}" th:text="${todo.beschreibung}">Folien und Demo</p>
             </div>
 

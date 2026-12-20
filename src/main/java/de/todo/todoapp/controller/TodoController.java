@@ -124,6 +124,42 @@ public class TodoController {
         return "redirect:/";
     }
 
+    // Seite zum Bearbeiten eines ToDos
+    @GetMapping("/todos/{id}/bearbeiten")
+    public String bearbeitenSeite(@PathVariable Long id, Model model) {
+        model.addAttribute("todo", todoRepository.findById(id).orElseThrow());
+        model.addAttribute("prioritaeten", prioritaetRepository.findAllByOrderBySortierungAsc());
+        model.addAttribute("kategorien", kategorieRepository.findAllByOrderByNameAsc());
+        return "bearbeiten";
+    }
+
+    // Änderungen speichern
+    @PostMapping("/todos/{id}")
+    public String bearbeitenSpeichern(@PathVariable Long id,
+                                      @RequestParam String titel,
+                                      @RequestParam String prioritaet,
+                                      @RequestParam(required = false)
+                                      @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate faelligkeit,
+                                      @RequestParam(required = false) String beschreibung,
+                                      @RequestParam(required = false) Long kategorie) {
+
+        // Leerer Titel: nichts ändern, zurück zur Bearbeiten-Seite
+        if (titel.isBlank()) {
+            return "redirect:/todos/" + id + "/bearbeiten";
+        }
+
+        Todo todo = todoRepository.findById(id).orElseThrow();
+        todo.setTitel(titel.trim());
+        todo.setPrioritaet(prioritaetRepository.findById(prioritaet).orElseThrow());
+        todo.setFaelligkeit(faelligkeit);
+        // Leere Notiz bzw. "keine" Kategorie entfernen den bisherigen Wert
+        todo.setBeschreibung(beschreibung == null || beschreibung.isBlank() ? null : beschreibung.trim());
+        todo.setKategorie(kategorie == null ? null : kategorieRepository.findById(kategorie).orElseThrow());
+
+        todoRepository.save(todo);
+        return "redirect:/";
+    }
+
     @PostMapping("/todos/{id}/erledigt")
     public String erledigtUmschalten(@PathVariable Long id) {
         Todo todo = todoRepository.findById(id).orElseThrow();
