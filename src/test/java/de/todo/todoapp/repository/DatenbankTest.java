@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import de.todo.todoapp.TestcontainersConfiguration;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -21,10 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests für das Datenmodell und die Repositories.
- * Läuft gegen die H2-Testdatenbank (src/test/resources/application.properties).
+ * Läuft gegen eine echte PostgreSQL-Datenbank im Container (Testcontainers).
  * @Transactional: Nach jedem Test wird alles zurückgerollt, die Tests beeinflussen sich nicht.
  */
 @SpringBootTest
+@Import(TestcontainersConfiguration.class)
 @Transactional
 class DatenbankTest {
 
