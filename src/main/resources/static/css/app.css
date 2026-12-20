@@ -227,7 +227,7 @@ label span {
 /* ---------- Einträge ---------- */
 .eintrag {
     display: grid;
-    grid-template-columns: 2.4rem 2.6rem 1fr 7rem 7rem 2rem;
+    grid-template-columns: 2.4rem 2.6rem 1fr 10rem 7rem 2rem;
     align-items: baseline;
     column-gap: 0.25rem;
     padding: 0.75rem 0;
